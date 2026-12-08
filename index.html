@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TinyStories MiniGPT</title>
+  <style>
+    :root {
+      --bg: #fdf8f0;
+      --card: #ffffff;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --text: #292524;
+      --muted: #78716c;
+      --border: #fde68a;
+      --chip-bg: #fef3c7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 680px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(180, 83, 9, 0.08);
+    }
+
+    h1 { font-size: 1.85rem; color: #92400e; margin-bottom: 4px; }
+    .subtitle { font-size: 0.9rem; color: var(--muted); margin-bottom: 24px; }
+
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d6d3d1;
+      border-radius: 12px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus { border-color: var(--primary); }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #78350f;
+      transition: background 0.2s;
+    }
+
+    .chip:hover { background: #fde68a; }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .output-box {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background: #fffbeb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      background: white;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: #f5f5f4; }
+
+    .story-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      white-space: pre-line;
+      color: #1c1917;
+    }
+
+    @media (max-width: 520px) {
+      .sliders { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📖 TinyStories MiniGPT</h1>
+    <p class="subtitle">17.6M-parameter Transformer built from scratch in PyTorch</p>
+
+    <label for="prompt">Story Opening</label>
+    <input id="prompt" type="text" value="Once upon a time, a curious little fox" />
+
+    <div class="presets">
+      <button class="chip" onclick="setPrompt('Once upon a time, a tiny robot found a magic')">🤖 Tiny Robot</button>
+      <button class="chip" onclick="setPrompt('One sunny morning, Lily and her puppy went to')">🐶 Lily & Puppy</button>
+      <button class="chip" onclick="setPrompt('Deep in the quiet forest, a little dragon was afraid of')">🐉 Shy Dragon</button>
+    </div>
+
+    <div class="sliders">
+      <div>
+        <label>Creativity (Temp): <span id="tempVal">0.75</span></label>
+        <input id="temp" type="range" min="0.3" max="1.2" step="0.05" value="0.75"
+          oninput="document.getElementById('tempVal').innerText = this.value" />
+      </div>
+      <div>
+        <label>Story Length: <span id="lenVal">180</span> tokens</label>
+        <input id="length" type="range" min="60" max="300" step="20" value="180"
+          oninput="document.getElementById('lenVal').innerText = this.value" />
+      </div>
+    </div>
+
+    <button id="genBtn" class="btn-primary" onclick="generateStory()">✨ Write Story</button>
+
+    <div id="outputBox" class="output-box">
+      <div class="output-header">
+        <span>Generated Story</span>
+        <button class="copy-btn" onclick="copyStory()">📋 Copy</button>
+      </div>
+      <p id="storyText" class="story-text"></p>
+    </div>
+  </div>
+
+  <script>
+    function setPrompt(text) {
+      document.getElementById("prompt").value = text;
+    }
+
+    function copyStory() {
+      const text = document.getElementById("storyText").innerText;
+      navigator.clipboard.writeText(text);
+    }
+
+    async function generateStory() {
+      const btn = document.getElementById("genBtn");
+      const outputBox = document.getElementById("outputBox");
+      const storyText = document.getElementById("storyText");
+
+      btn.disabled = true;
+      btn.innerText = "⏳ Writing your story...";
+
+      try {
+        const res = await fetch("/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            prompt: document.getElementById("prompt").value,
+            temperature: parseFloat(document.getElementById("temp").value),
+            max_tokens: parseInt(document.getElementById("length").value),
+            top_k: 40
+          })
+        });
+        const data = await res.json();
+        storyText.innerText = data.story;
+        outputBox.style.display = "block";
+      } catch (err) {
+        alert("Error generating story. Make sure the FastAPI server is running.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "✨ Write Story";
+      }
+    }
+  </script>
+</body>
+</html>
