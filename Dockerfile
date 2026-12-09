@@ -8,7 +8,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy your app, model classes, frontend, and saved weights
-COPY model.py app.py index.html tinoystories_gpt_v2.zip ./
+COPY model.py app.py index.html tinoystories_gpt_v2.zip
 
 EXPOSE 7860
 
