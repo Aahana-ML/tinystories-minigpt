@@ -39,7 +39,7 @@ A **17.6M-parameter Decoder-Only Transformer** built and trained from scratch in
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com
+git clone https://github.com/Aahana-ML/tinystories-minigpt
 cd tinystories-minigpt
 ```
 
@@ -93,3 +93,10 @@ curl -X POST "https://onrender.com" \
 ├── requirements.txt     # Python dependencies (CPU PyTorch, FastAPI, tiktoken)
 └── README.md            # Project documentation
 ```
+
+---
+
+## 🙌 Acknowledgments
+
+* Built and deployed with the help of **Google Gemini**.
+
